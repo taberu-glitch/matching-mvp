@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand green palette */
+  --color-brand-50: #f3f9f3;
+  --color-brand-100: #e3f0e3;
+  --color-brand-200: #c8dfc8;
+  --color-brand-300: #9ec79e;
+  --color-brand-400: #7ab57a;
+  --color-brand-500: #5fa85f;
+  --color-brand-600: #4a8f4a;
+  --color-brand-700: #3a723a;
+  --color-brand-800: #2f5a2f;
+
+  /* Admin palette (dark slate) */
+  --color-slate-850: #2a3541;
+  --color-slate-900: #1f2832;
+
+  /* Base neutrals */
+  --color-ink-900: #2a3a2a;
+  --color-ink-700: #4a5a4a;
+  --color-ink-500: #6b7d6b;
+  --color-ink-300: #a8b3a8;
+  --color-ink-100: #e5e9e5;
+}
+
+body {
+  font-family:
+    "Noto Sans JP",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: var(--color-ink-900);
+  background: #fafafa;
+  letter-spacing: 0.02em;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  letter-spacing: 0.08em;
+}

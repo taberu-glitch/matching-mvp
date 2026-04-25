@@ -1,0 +1,139 @@
+// ===============================================================
+// MVP 用 Prisma スキーマ（認証なし版）
+// 本番では Clerk や NextAuth.js を導入して User を拡張してください
+// ===============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  VENDOR
+}
+
+enum ProjectStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum ApplicationStatus {
+  APPLIED
+  REVIEWING
+  ACCEPTED
+  REJECTED
+}
+
+// ----- ユーザー -----
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  name        String
+  role        UserRole @default(VENDOR)
+  companyName String?
+  phone       String?
+  createdAt   DateTime @default(now())
+
+  projects     Project[]     @relation("ProjectCreatedBy")
+  applications Application[]
+}
+
+// ----- カテゴリ -----
+model CategoryGroup {
+  id         String     @id
+  name       String
+  sortOrder  Int        @default(0)
+  categories Category[]
+}
+
+model Category {
+  id        String        @id @default(cuid())
+  groupId   String
+  group     CategoryGroup @relation(fields: [groupId], references: [id])
+  slug      String        @unique
+  name      String
+  sortOrder Int           @default(0)
+  projects  Project[]
+
+  @@index([groupId])
+}
+
+// ----- エリア -----
+model Prefecture {
+  id     String @id
+  name   String
+  cities City[]
+}
+
+model City {
+  id           String     @id @default(cuid())
+  prefectureId String
+  prefecture   Prefecture @relation(fields: [prefectureId], references: [id])
+  name         String
+  projects     Project[]
+
+  @@unique([prefectureId, name])
+}
+
+// ----- 案件 -----
+model Project {
+  id          String        @id @default(cuid())
+  title       String
+  description String        @db.Text
+
+  categoryId  String
+  category    Category      @relation(fields: [categoryId], references: [id])
+
+  cityId      String
+  city        City          @relation(fields: [cityId], references: [id])
+
+  budgetMin   Int?
+  budgetMax   Int?
+  deadline    DateTime?
+  workDate    DateTime?
+  tags        String[]
+
+  status      ProjectStatus @default(PUBLISHED)
+  publishedAt DateTime?     @default(now())
+
+  createdById String
+  createdBy   User          @relation("ProjectCreatedBy", fields: [createdById], references: [id])
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  applications Application[]
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([cityId])
+}
+
+// ----- 応募 -----
+model Application {
+  id            String            @id @default(cuid())
+  projectId     String
+  project       Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  vendorId      String
+  vendor        User              @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  proposal      String            @db.Text
+  proposedPrice Int?
+  availableDate DateTime?
+
+  status        ApplicationStatus @default(APPLIED)
+  statusNote    String?
+
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([projectId, vendorId])
+  @@index([status])
+}
